@@ -1,6 +1,7 @@
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 
@@ -9,6 +10,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///blog.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+csrf = CSRFProtect(app)
 
 
 class User(db.Model):
@@ -44,6 +46,14 @@ def register():
             flash("Username and password are required.")
             return redirect(url_for("register"))
 
+        if len(username) < 3 or len(username) > 30:
+            flash("Username must be between 3 and 30 characters.")
+            return redirect(url_for("register"))
+
+        if len(password) < 8:
+            flash("Password must be at least 8 characters long.")
+            return redirect(url_for("register"))
+
         existing_user = User.query.filter_by(username=username).first()
 
         if existing_user:
@@ -59,7 +69,7 @@ def register():
         db.session.commit()
 
         flash("Registration successful. You can now log in.")
-        return redirect(url_for("index"))
+        return redirect(url_for("login"))
 
     return render_template("register.html")
 
@@ -68,6 +78,10 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
+
+        if not username or not password:
+            flash("Username and password are required.")
+            return redirect(url_for("login"))
 
         user = User.query.filter_by(username=username).first()
 
