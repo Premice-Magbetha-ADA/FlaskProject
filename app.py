@@ -1,5 +1,5 @@
-from flask import Flask, flash, redirect, render_template, request, url_for
-from werkzeug.security import generate_password_hash
+from flask import Flask, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
@@ -62,6 +62,32 @@ def register():
         return redirect(url_for("index"))
 
     return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = User.query.filter_by(username=username).first()
+
+        if user is None or not check_password_hash(user.password_hash, password):
+            flash("Invalid username or password.")
+            return redirect(url_for("login"))
+
+        session["user_id"] = user.id
+        session["username"] = user.username
+
+        flash("Login successful.")
+        return redirect(url_for("index"))
+
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been logged out.")
+    return redirect(url_for("index"))
 
 if __name__ == "__main__":
     with app.app_context():
