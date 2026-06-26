@@ -106,3 +106,4 @@ def test_user_can_logout(client):
 
     assert b"You have been logged out" in response.data
     assert b"Login" in response.data
+    

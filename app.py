@@ -19,6 +19,7 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
 
 
+
 @app.route("/")
 def index():
     posts = [
@@ -35,6 +36,9 @@ def index():
     ]
 
     return render_template("index.html", posts=posts)
+
+
+
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -73,6 +77,9 @@ def register():
 
     return render_template("register.html")
 
+
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -97,11 +104,16 @@ def login():
 
     return render_template("login.html")
 
+
+
+
 @app.route("/logout")
 def logout():
     session.clear()
     flash("You have been logged out.")
     return redirect(url_for("index"))
+
+
 
 if __name__ == "__main__":
     with app.app_context():
